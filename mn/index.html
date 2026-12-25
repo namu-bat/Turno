@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turno">
+<meta name="theme-color" content="#24124d">
+<title>Turno: Испани хэл сурах тоглоом</title>
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#1f2a33;--mut:#66727c;--line:#e8ddcc;--acc:#c8442f;--acc2:#12766b;--ok:#e2f4ea;--no:#fbe4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#14191e;--card:#1e252c;--ink:#eef1f3;--mut:#9aa6af;--line:#303a43;--acc:#f07a63;--acc2:#4fc3b4;--ok:#17382b;--no:#44231f}}
+:root[data-theme="dark"]{--bg:#14191e;--card:#1e252c;--ink:#eef1f3;--mut:#9aa6af;--line:#303a43;--acc:#f07a63;--acc2:#4fc3b4;--ok:#17382b;--no:#44231f}
+:root[data-theme="light"]{--bg:#fbf6ee;--card:#fff;--ink:#1f2a33;--mut:#66727c;--line:#e8ddcc;--acc:#c8442f;--acc2:#12766b;--ok:#e2f4ea;--no:#fbe4e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 60px}
+h1{margin:0;font-size:2rem;color:var(--acc);letter-spacing:-.02em}h2{font-size:1.2rem;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:.9rem}
+.card h2{margin-top:0}.card .row{margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--acc2)}button:focus-visible{outline:3px solid var(--acc2)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.ok{background:var(--ok);border-color:var(--acc2)}.opt.no{background:var(--no);border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.stats b{display:block;font-size:1.4rem;color:var(--acc2)}
+.unit{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:6px 0}.unit.now{border-color:var(--acc)}
+.row.center{justify-content:center}.big{font-size:1.6rem;font-weight:700;text-align:center;margin:18px 0 6px}.center{text-align:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+.you{border-left:4px solid var(--acc)}.them{border-left:4px solid var(--acc2)}
+.map{display:flex;flex-direction:column;gap:10px;align-items:center}
+.node{width:78%;border-radius:40px;display:flex;gap:12px;align-items:center;text-align:left;border-bottom-width:6px}
+.node:nth-child(4n+2){transform:translateX(12%)}.node:nth-child(4n){transform:translateX(-12%)}.node.now{border-color:var(--acc)}.node:disabled{opacity:.45;cursor:default}
+.ico{font-size:1.9rem}.hud{display:flex;justify-content:space-between;font-weight:700;margin:8px 0}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match button{min-height:62px}.match .sel{border-color:var(--acc)}.match .gone{visibility:hidden}
+.mic{font-size:1.3rem;border-radius:40px;padding:14px 26px;display:block;margin:10px auto}.mic.live{background:var(--no);border-color:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;flex:1;min-width:0}
+.fall{position:fixed;top:-40px;font-size:1.6rem;pointer-events:none;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+</style>
+<style>
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--bg:#24124d;--card:#35206b;--ink:#fff;--mut:#cbbdf5;--line:#553a9c;--acc:#ff5d8f;--acc2:#3ee6c4;--ok:#11705a;--no:#8e2450}
+body{background:radial-gradient(circle at 15% 0,#6a2fb0 0,transparent 55%),radial-gradient(circle at 100% 40%,#b8336f66 0,transparent 50%),#24124d;background-attachment:fixed;font-family:"Nunito",ui-rounded,system-ui,sans-serif}
+h1{font-size:2.6rem;color:#ffd23f;text-shadow:0 4px 0 #c2417a;margin:0}
+button{font-weight:800;border-width:0;border-bottom:5px solid #1c0d40;background:#4a2f8f;border-radius:18px;transition:transform .08s}
+button:active{transform:translateY(3px);border-bottom-width:2px}
+.pri{background:linear-gradient(#ffdb4d,#ffb52e);color:#3a1600;border-bottom-color:#b86a00}
+.card{border:0;border-radius:22px;box-shadow:0 6px 0 #1c0d40}
+.opt.ok{background:#14936f}.opt.no{background:#c2305f}.big{font-size:1.9rem}
+.bar{height:14px;border-radius:9px;background:#1c0d40}.bar i{background:linear-gradient(90deg,#3ee6c4,#ffd23f);transition:width .5s}
+.node{color:#fff;border-bottom:7px solid #0006;padding:14px 18px}.node .mut{color:#fffc}
+.node.c0{background:#e0447c}.node.c1{background:#0f9d8a}.node.c2{background:#e8761e}.node.c3{background:#3d6df0}.node.c4{background:#8b45d6}
+.node.now{outline:4px solid #ffd23f;animation:glow 1.4s infinite}@keyframes glow{50%{box-shadow:0 0 24px #ffd23f}}.node:disabled{background:#3b2a6b;animation:none}
+.ico{font-size:2.3rem}.hero{display:flex;gap:10px;align-items:center}.hero svg{flex:none;animation:bob 2s ease-in-out infinite}
+.bubble{background:#fff;color:#2a1055;border-radius:18px;padding:10px 14px;font-weight:800}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:9;white-space:nowrap;animation:pop 1.3s forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;margin-top:-30px}15%,80%{opacity:1;margin-top:0}100%{opacity:0}}
+.goal{display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<main id="app"><h1>Turno</h1><p class="mut">Хичээлүүдийг ачаалж байна…</p></main>
+<script>
+// [title, job tag, grammar tip, "spanish|english;...", dialogue "them or you:spanish|english;..."]
+const U=[
+["Сайн уу!", "Өдөр тутам", "Найз, хамт ажиллагсадтайгаа tú, зочид болон ахмад хүмүүстэй usted гэж ярина.", "hola|сайн уу;buenos días|өглөөний мэнд;buenas tardes|өдрийн мэнд;buenas noches|оройн мэнд, сайхан амраарай;¿cómo estás?|сонин юу байна?;muy bien, gracias|сайн, баярлалаа;¿y tú?|харин чи?;mucho gusto|танилцсандаа баяртай байна;por favor|гуйя;gracias|баярлалаа;de nada|зүгээр ээ;perdón|уучлаарай;hasta mañana|маргааш уулзъя;no entiendo|ойлгосонгүй ээ;más despacio, por favor|жаахан удаан хэлээч", "t:¡Hola! Buenos días.|Сайн уу! Өглөөний мэнд шүү.;y:Buenos días. ¿Cómo estás?|Өглөөний мэнд. Сонин юу байна?;t:Bien, gracias. ¿Y tú?|Гоё шүү, баярлалаа. Чамаар юу байна?;y:Muy bien. Mucho gusto.|Мундаг шүү. Танилцсандаа баяртай байна."],
+["Тоо ба цаг", "Ажил", "«Нэг цаг» гэхэд es la, бусад цагт son las хэрэглэнэ.", "uno, dos, tres|нэг, хоёр, гурав;cuatro, cinco, seis|дөрөв, тав, зургаа;siete, ocho, nueve, diez|долоо, найм, ес, арав;veinte|хорь;cien|зуу;¿qué hora es?|хэдэн цаг болж байна аа?;son las tres|гурван цаг болж байна;es la una y media|нэг цаг хагас болж байна;hoy|өнөөдөр;mañana|маргааш;ayer|өчигдөр;lunes y martes|даваа ба мягмар;el fin de semana|амралтын өдрүүд;¿a qué hora empiezo?|би хэдэн цагт ажлаа эхлэх вэ?;a las ocho|найман цагт", "y:¿A qué hora empiezo mañana?|Би маргааш хэдэн цагт ажлаа эхлэх вэ?;t:A las ocho y media.|Найман цаг хагаст.;y:¿Y a qué hora termino?|Тэгээд хэдэн цагт тарах вэ?;t:A las cuatro.|Дөрвөн цагт."],
+["Миний тухай", "Өдөр тутам", "Ser үйл үгийг хэн болохоо (soy estudiante), estar үйл үгийг ямар, хаана байгаагаа (estoy cansado) хэлэхэд хэрэглэнэ.", "me llamo...|намайг ... гэдэг;soy de Mongolia|би Монголоос ирсэн;tengo veintiún años|би 21 настай;soy estudiante|би оюутан;estudio en la universidad|би их сургуульд сурдаг;trabajo en un hotel|би зочид буудалд ажилладаг;vivo en el centro|би хотын төвд амьдардаг;¿de dónde eres?|чи хаанаас ирсэн бэ?;¿cuántos años tienes?|чи хэдэн настай вэ?;hablo un poco de español|би испаниар жаахан ярьдаг;estoy aprendiendo|сурч л байна;me gusta viajar|аялах дуртай;es mi primer verano aquí|энэ миний энд өнгөрүүлж буй анхны зун;¿cómo se dice...?|... гэдгийг яаж хэлэх вэ?;¿puedes repetir?|дахиад хэлээд өгөөч?", "t:¿De dónde eres?|Чи хаанаас ирсэн бэ?;y:Soy de Mongolia. Soy estudiante.|Би Монголоос ирсэн. Би оюутан.;t:¡Qué interesante! ¿Hablas español?|Өө гоё юм! Испаниар ярьдаг юм уу?;y:Un poco. Estoy aprendiendo.|Жаахан. Сурч л байна."],
+["Буудлын өрөө", "Өрөө цэвэрлэгээ", "Нэр үг эрэгтэй (el), эмэгтэй (la) гэсэн хүйстэй. Үгийг ялгац гишүүнтэй нь хамт цээжил.", "la habitación|өрөө;la cama|ор;las sábanas|даавуу;la almohada|дэр;la manta|хөнжил;la toalla|алчуур;el baño|угаалгын өрөө;la ducha|шүршүүр;el inodoro|суултуур;el espejo|толь;la basura|хог;el jabón|саван;el papel higiénico|ариун цэврийн цаас;la llave|түлхүүр;el pasillo|коридор", "t:¿Dónde están las toallas limpias?|Цэвэр алчуур хаана байна?;y:En el carrito, en el pasillo.|Коридорт байгаа тэргэнцэр дээр бий.;t:Falta jabón en el baño.|Угаалгын өрөөнд саван алга.;y:Ahora lo traigo.|Одоохон авчраад өгье."],
+["Цэвэрлэгээ", "Өрөө цэвэрлэгээ", "Hay que + үйл үг нь 'хийх хэрэгтэй' гэсэн утгатай: hay que limpiar.", "limpiar|цэвэрлэх;lavar|угаах;barrer|шүүрдэх;trapear|шал арчих;aspirar|тоос сорох;hacer la cama|ор засах;cambiar las sábanas|даавуу солих;sacar la basura|хог гаргах;sucio|бохир;limpio|цэвэр;hay que limpiar|цэвэрлэх хэрэгтэй;ya terminé|дуусгачихсан;todavía no|хараахан болоогүй;servicio de limpieza|өрөө цэвэрлэгээний үйлчилгээ;¿puedo pasar?|орж болох уу?", "y:Servicio de limpieza. ¿Puedo pasar?|Өрөө цэвэрлэгээ. Орж болох уу?;t:Sí, pero más tarde, por favor.|Болно оо, гэхдээ жаахан дараа орчих уу?;y:Claro. ¿A qué hora?|Мэдээж. Хэдэн цагт?;t:A las dos.|Хоёр цагт."],
+["Хамт ажиллагсад", "Ажил", "Querer, poder, tener үйл үгийн үндэс өөрчлөгддөг: quiero, puedo, tengo.", "¿me puedes ayudar?|туслаад өгөөч?;claro que sí|мэдээж;necesito ayuda|надад тусламж хэрэгтэй;ahora mismo|яг одоо;un momento|түр хүлээ;¿qué hago ahora?|одоо яах вэ?;¿está bien así?|ингэхэд болж байна уу?;buen trabajo|сайн хийсэн байна;estoy ocupado|завгүй л байна;tengo un descanso|би завсарлаж байна;¿quieres comer conmigo?|надтай хамт хооллох уу?;no te preocupes|зүгээр дээ, санаа бүү зов;¿me enseñas?|надад зааж өгөх үү?;te toca a ti|чиний ээлж;nos vemos|дараа уулзъя", "y:¿Me puedes ayudar con la cama?|Ор засалцаад өгөөч?;t:Claro que sí. Un momento.|Тэгэлгүй яах вэ. Түр хүлээгээрэй.;y:Gracias. ¿Está bien así?|Баярлалаа. Ингэхэд болж байна уу?;t:¡Perfecto! Buen trabajo.|Яг таг! Мундаг байна."],
+["Хоол ундаа", "Ресторан", "Нэг зүйл таалагдвал me gusta, олон зүйл бол me gustan.", "el agua|ус;el hielo|мөс;la carne|мах;el pollo|тахиа;el pescado|загас;las verduras|хүнсний ногоо;la ensalada|салат;la sopa|шөл;el arroz|будаа;las papas|төмс;el postre|амттан;picante|халуун ногоотой;sin cebolla|сонгингүй;soy alérgico a...|би ...-нд харшилтай;¡qué rico!|ёстой амттай юм!", "t:¿Te gusta la comida picante?|Чи халуун ногоотой хоолонд дуртай юу?;y:Un poco. Me gustan las papas.|Жаахан. Төмсөнд бол дуртай.;t:Prueba esto.|Үүнийг амсаад үз дээ.;y:¡Qué rico!|Пөөх, ёстой амттай юм!"],
+["Захиалга авах", "Зөөгч", "Зочдод ¿Qué le gustaría? гэж асуу. Энэ нь ¿Qué quiere?-ээс эелдэг.", "bienvenidos|тавтай морилно уу;¿cuántas personas?|хэдүүлээ вэ?;por aquí, por favor|ийшээ зочилно уу;aquí está el menú|цэс энд байна;¿qué le gustaría tomar?|юу уух вэ?;¿están listos para pedir?|захиалгаа өгөхөд бэлэн үү?;¿qué le gustaría comer?|юу идэх вэ?;yo recomiendo...|би ...-г санал болгож байна;¿algo más?|өөр зүйл авах уу?;¿qué término quiere la carne?|махаа хэр шаруулах вэ?;término medio|дунд зэрэг шарсан;bien cocido|сайн шарсан;¿con arroz o papas?|будаатай юу, төмстэй юу?;muy buena elección|маш сайн сонголт;enseguida|удахгүй авчирна", "y:Bienvenidos. ¿Cuántas personas?|Тавтай морилно уу. Хэдүүлээ вэ?;t:Dos, por favor.|Хоёулаа.;y:Por aquí. ¿Qué le gustaría tomar?|Ийшээ зочилно уу. Юу уух вэ?;t:Dos limonadas.|Хоёр нимбэгний ундаа.;y:Muy bien, enseguida.|За, удахгүй авчиръя."],
+["Үйлчлэх ба тооцоо", "Зөөгч", "Lo, la нь нэр үгийг орлоно: ¿La cuenta? Ahora la traigo.", "aquí tiene|май, авна уу;cuidado, está caliente|болгоомжтой, халуун шүү;¿todo está bien?|бүх зүйл зүгээр үү?;buen provecho|сайхан хооллоорой;¿puedo llevarme esto?|үүнийг авч болох уу?;el tenedor|сэрээ;el cuchillo|хутга;la cuchara|халбага;la servilleta|амны алчуур;la cuenta|тооцоо;¿juntos o separados?|тооцоог хамт бодох уу, тусад нь уу?;¿con tarjeta o en efectivo?|картаар уу, бэлнээр үү?;la propina|цайны мөнгө;gracias por venir|ирсэнд баярлалаа;que tengan buena noche|сайхан үдшийг өнгөрүүлээрэй", "t:La cuenta, por favor.|Тооцоогоо хийе.;y:Claro. ¿Juntos o separados?|За. Хамт бодох уу, тусад нь уу?;t:Juntos, con tarjeta.|Хамт, картаар.;y:Gracias por venir. Que tengan buena noche.|Ирсэнд баярлалаа. Сайхан амраарай."],
+["Бар ба кафе", "Бариста, бармен", "Un, una + ундаа: un café, una cerveza.", "un café con leche|сүүтэй кофе;sin azúcar|чихэргүй;leche de avena|овъёосны сүү;¿para aquí o para llevar?|энд уух уу, авч явах уу?;¿grande o pequeño?|том уу, жижиг үү?;una cerveza|шар айраг;una copa de vino|нэг хундага дарс;un cóctel|коктейль;con hielo|мөстэй;sin alcohol|согтууруулах ундаагүй;¿me muestra su identificación?|үнэмлэхээ үзүүлнэ үү?;lo siento, no puedo servirle|уучлаарай, танд үйлчлэх боломжгүй;otra ronda|дахиад нэг тойрон авъя;salud|эрүүл мэндийн төлөө;cerramos a las dos|бид хоёр цагт хаана", "t:Una cerveza, por favor.|Нэг шар айраг.;y:Claro. ¿Me muestra su identificación?|Мэдээж. Үнэмлэхээ үзүүлнэ үү?;t:Aquí está.|Энд байна.;y:Gracias. Aquí tiene. ¡Salud!|Баярлалаа. Май. Эрүүл мэндийн төлөө!"],
+["Зам асуух", "Өдөр тутам", "Ir a + газар: voy al trabajo (a + el = al).", "¿dónde está...?|... хаана байна?;a la derecha|баруун тийш;a la izquierda|зүүн тийш;todo derecho|чигээрээ;cerca|ойрхон;lejos|хол;la parada del autobús|автобусны буудал;el aeropuerto|нисэх онгоцны буудал;voy al trabajo|би ажилдаа явж байна;¿me puedes llevar?|намайг хүргээд өгөх үү?;¿cuánto cuesta el viaje?|унааны хөлс хэд вэ?;estoy en camino|би замдаа явж байна;llego tarde|би хоцорч байна;la calle|гудамж;a pie|явганаар", "y:¿Me puedes llevar al trabajo mañana?|Маргааш намайг ажилд хүргээд өгөх үү?;t:Sí. ¿A qué hora?|Тэгье. Хэдэн цагт?;y:A las siete. ¿Cuánto cuesta?|Долоон цагт. Хэд вэ?;t:Diez dólares.|Арван доллар."],
+["Дэлгүүр ба мөнгө", "Өдөр тутам", "Este / esta = энэ. Ese / esa = тэр.", "¿cuánto cuesta?|хэд вэ?;es muy caro|их үнэтэй;es barato|хямдхан;¿tiene descuento?|хямдрал байна уу?;me lo llevo|би үүнийг авъя;solo estoy mirando|би зүгээр л үзэж байна;¿me lo puedo probar?|өмсөж үзэж болох уу?;la talla|размер;la tienda|дэлгүүр;la ropa|хувцас;los zapatos|гутал;el dinero|мөнгө;el cambio|хариулт;el sueldo|цалин;ahorrar|мөнгө хадгалах", "t:¿Le puedo ayudar?|Танд туслах уу?;y:Sí. ¿Cuánto cuestan estos zapatos?|Тийм. Энэ гутал ямар үнэтэй вэ?;t:Treinta dólares.|Гучин доллар.;y:Es barato. Me los llevo.|Хямдхан байна. Авъя."],
+["Чөлөөт цаг", "Өдөр тутам", "Voy a + үйл үг нь төлөвлөгөөг хэлнэ: voy a bailar.", "el tiempo libre|чөлөөт цаг;mi día libre|миний амралтын өдөр;salir con amigos|найзуудтайгаа гарах;bailar|бүжиглэх;escuchar música|хөгжим сонсох;hacer senderismo|уулаар алхах;ir al cine|кино үзэх;¿qué vas a hacer?|чи юу хийх гэж байна?;voy a descansar|амарна даа;¿quieres venir?|хамт явах уу?;¡vamos!|явцгаая!;no puedo hoy|өнөөдөр чадахгүй;otro día|өөр өдөр;fue divertido|ёстой гоё байлаа;el concierto|тоглолт", "t:¿Qué vas a hacer en tu día libre?|Амралтын өдрөөрөө юу хийх вэ?;y:Voy a ir a un concierto. ¿Quieres venir?|Тоглолт үзэх гэж байна. Хамт явах уу?;t:¡Sí, vamos!|Тэгье тэгье, явъя!;y:Genial. Nos vemos a las seis.|Супер. Зургаад уулзъя."],
+["Гэр бүл, найзууд", "Өдөр тутам", "Mi, tu, su олон тоонд -s авна: mis padres.", "mi familia|миний гэр бүл;mi mamá|миний ээж;mi papá|миний аав;mi hermano|миний ах, эрэгтэй дүү;mi hermana|миний эгч, эмэгтэй дүү;mis padres|миний аав ээж;mis abuelos|миний өвөө эмээ;el novio|найз залуу;la novia|найз охин;mi mejor amiga|миний хамгийн сайн найз охин;¿tienes hermanos?|чи ах дүүтэй юу?;soy el mayor|би хамгийн том нь;los extraño|тэднийгээ саначихаад байна;simpático|эелдэг, найрсаг;divertido|хөгжилтэй", "t:¿Tienes hermanos?|Чи ах дүүтэй юу?;y:Sí, tengo una hermana.|Тийм, надад нэг эгч бий.;t:¿Extrañas a tu familia?|Чи гэрийнхнээ санаж байна уу?;y:Sí, los extraño mucho.|Тийм ээ, их санаж байна."],
+["Мэдрэмж, эрүүл мэнд", "Ажил", "Мэдрэмжийг estar-аар, өвдөлтийг me duele-ээр хэлнэ: me duele la espalda.", "estoy cansado|ядраад байна;estoy feliz|баяртай байна;estoy nervioso|сандраад байна;tengo hambre|гэдэс өлсөөд байна;tengo sed|ам цангаад байна;tengo calor|халуу оргиод байна;me duele la espalda|нуруу өвдөөд байна;me duele la cabeza|толгой өвдөөд байна;estoy enfermo|би өвчтэй байна;me corté|би гараа зүсчихлээ;necesito un médico|надад эмч хэрэгтэй;la farmacia|эмийн сан;no puedo trabajar hoy|би өнөөдөр ажиллаж чадахгүй;¿estás bien?|чи зүгээр үү?;necesito sentarme|би суух хэрэгтэй байна", "t:¿Estás bien?|Чи зүгээр үү?;y:No mucho. Me duele la espalda.|Нэг их сайнгүй ээ. Нуруу өвдөөд байна.;t:Siéntate un momento.|Түр суугаарай.;y:Gracias. Necesito agua.|Баярлалаа. Надад ус хэрэгтэй."],
+["Юу болсон бэ", "Ажил", "Өнгөрсөн цагт «би» гэсэн хэлбэр -é эсвэл -í төгсгөлтэй: limpié, serví, comí.", "limpié diez habitaciones|би арван өрөө цэвэрлэсэн;ayer trabajé|би өчигдөр ажилласан;comí en el hotel|би буудалд хооллосон;serví muchas mesas|би олон ширээнд үйлчилсэн;llegué temprano|би эрт ирсэн;salí a las cuatro|би дөрвөн цагт гарсан;¿qué pasó?|юу болсон бэ?;se rompió un vaso|аяга хагарчихсан;un huésped dejó esto|зочин үүнийг мартаж орхижээ;encontré un teléfono|би утас олсон;me olvidé|мартчихаж;ya lo hice|би аль хэдийн хийсэн;gané buenas propinas|би сайн цайны мөнгө олсон;fue un día largo|урт өдөр байлаа;hablé con el jefe|би даргатай ярьсан", "t:¿Cómo fue tu día?|Өдөр чинь ямар байв даа?;y:Fue largo. Limpié quince habitaciones.|Урт л өдөр байлаа. Арван таван өрөө цэвэрлэлээ.;t:¿Quince? ¿Qué más pasó?|Арван тав аа? Өөр юу болов?;y:Encontré un teléfono y hablé con el jefe.|Би утас олоод даргатай ярьсан."],
+["Урьд нь", "Өдөр тутам", "Үргэлжилсэн өнгөрсөн цагийг зуршил, дүрслэлд хэрэглэнэ: vivía, estudiaba, era, iba.", "cuando era niño|намайг хүүхэд байхад;vivía en el campo|би хөдөө амьдардаг байсан;estudiaba mucho|би их хичээл хийдэг байсан;jugaba afuera|би гадаа тоглодог байсан;hacía mucho frío|их хүйтэн байсан;siempre íbamos al campo|бид үргэлж хөдөө явдаг байсан;mi abuela cocinaba|эмээ маань хоол хийдэг байсан;no me gustaba|надад таалагддаггүй байсан;había nieve|цастай байсан;antes|өмнө нь;ahora|одоо;a veces|заримдаа;nunca|хэзээ ч үгүй;siempre|үргэлж;mientras trabajaba|намайг ажиллаж байхад", "t:¿Cómo era tu vida de niño?|Хүүхэд насны амьдрал чинь ямар байв?;y:Vivía en el norte. Hacía mucho frío.|Би хойд зүгт амьдардаг байсан. Их хүйтэн байсан.;t:¿Qué hacías en verano?|Зун юу хийдэг байсан бэ?;y:Siempre íbamos al campo.|Бид үргэлж хөдөө явдаг байсан."],
+["Ирээдүй", "Өдөр тутам", "Ирээдүй цаг: бүтэн үйл үг дээр -é нэмнэ: trabajaré, viajaré.", "trabajaré aquí|би энд ажиллана;volveré en septiembre|би есдүгээр сард буцна;viajaré al parque|би байгалийн цогцолборт газар аялна;aprenderé más|би илүү ихийг сурна;la próxima semana|дараа долоо хоног;el año que viene|ирэх жил;mi meta es...|миний зорилго бол...;quiero ser...|би ... болохыг хүсдэг;después de la universidad|их сургуулийн дараа;tal vez|магадгүй;seguro|гарцаагүй;depende|учир байдлаас шалтгаална;cuando termine|дуусгаад;tengo ganas de...|би ...-г тэсэн ядан хүлээж байна;ojalá|тэгэх болтугай", "t:¿Qué harás después del verano?|Зуны дараа чи юу хийх вэ?;y:Volveré a casa en septiembre.|Есдүгээр сард гэртээ буцна.;t:¿Y antes?|Түүнээс өмнө?;y:Tal vez viajaré al parque.|Магадгүй байгалийн цогцолборт газраар аялна."],
+["Эелдэг хүсэлт", "Ажил", "¿Podría...?, Me gustaría... гэсэн болзох хэлбэр эелдэг сонсогддог.", "¿podría ayudarme?|надад туслана уу?;me gustaría...|би ... хүсэж байна;¿le importaría esperar?|түр хүлээж болох уу?;¿podría firmar aquí?|энд гарын үсэг зурж болох уу?;con mucho gusto|баяртайгаар;permítame|зөвшөөрнө үү;¿qué le parece...?|... гэвэл ямар вэ?;sería mejor...|... нь дээр байх;¿podría cambiar mi horario?|миний хуваарийг өөрчилж болох уу?;¿sería posible?|боломжтой юу?;en diez minutos|арван минутын дараа;se lo traigo|би танд авчирч өгье;no hay problema|асуудалгүй;disculpe la espera|хүлээлгэсэнд уучлаарай;a sus órdenes|танд үйлчлэхэд бэлэн", "t:¿Podría traerme otra toalla?|Надад дахиад нэг алчуур авчирч өгөх үү?;y:Con mucho gusto. Se la traigo en diez minutos.|Баяртайгаар. Арван минутын дараа авчиръя.;t:Muchas gracias.|Маш их баярлалаа.;y:A sus órdenes.|Танд үйлчлэхэд бэлэн."],
+["Асуудал", "Ажил", "Уучлал гуй, юу хийхээ хэл, дараа нь хэзээ гэдгийг хэл.", "lo siento mucho|үнэхээр уучлаарай;hay un problema|асуудал байна;no funciona|ажиллахгүй байна;el aire acondicionado|агааржуулагч;está frío|хөрчихсөн байна;no pedí esto|би үүнийг захиалаагүй;tiene razón|таны зөв;lo voy a arreglar|би үүнийг засъя;voy a llamar al gerente|би менежерийг дуудъя;¿qué pasa?|юу болсон бэ?;la queja|гомдол;mantenimiento|засвар үйлчилгээ;fue un error|энэ бол алдаа байлаа;cálmese, por favor|тайвширна уу;gracias por su paciencia|тэвчээр гаргасанд баярлалаа", "t:Disculpe, no pedí esto.|Уучлаарай, би үүнийг захиалаагүй.;y:Lo siento mucho. Fue un error.|Үнэхээр уучлаарай. Алдаа гарчээ.;t:Tengo mucha hambre.|Гэдэс их өлсөөд байна.;y:Lo voy a arreglar ahora. Gracias por su paciencia.|Одоо засъя. Тэвчсэнд баярлалаа."],
+["Санаа бодол", "Өдөр тутам", "Espero que, quiero que-ийн дараа үйл үг өөрчлөгдөнө: espero que estés bien.", "creo que...|би ... гэж бодож байна;para mí...|миний бодлоор...;estoy de acuerdo|санал нэг байна;no estoy seguro|сайн мэдэхгүй ээ;porque|учир нь;pero|гэхдээ;aunque|хэдий ч;por eso|тийм учраас;es más fácil que...|...-аас амархан;lo mejor es...|хамгийн зүйтэй нь...;espero que estés bien|чамайг сайн яваа гэж найдаж байна;quiero que vengas|чамайг ирээсэй гэж хүсэж байна;me parece bien|надад зүгээр санагдаж байна;¿qué opinas?|чи юу гэж бодож байна даа?;en mi país...|манай улсад...", "t:¿Qué opinas de esta ciudad?|Энэ хотыг юу гэж бодож байна?;y:Creo que es tranquilo, pero me gusta.|Нам гүм, гэхдээ надад таалагддаг.;t:¿Es diferente de tu país?|Танай улсаас өөр үү?;y:Sí, aunque la gente también es amable.|Тийм, гэхдээ хүмүүс нь бас найрсаг."]
+].map((u,i)=>({i,title:u[0],tag:u[1],tip:u[2],words:u[3].split(";").map((s,j)=>{const [es,en]=s.split("|");return{k:i+"."+j,es,en}}),talk:u[4].split(";").map(s=>{const [es,en]=s.slice(2).split("|");return{you:s[0]==="y",es,en}})}));
+const ALL=U.flatMap(u=>u.words), START=new Date(2027,0,4), KEY="turno-mn-v1", DAY=864e5;
+const app=document.getElementById("app");
+const dstr=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const blank=()=>({items:{},done:{},stars:{},days:[],xp:0});
+let S=blank();
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+
+// ---- saving: this browser, plus your private cloud copy ----
+let doc=null,saving=false,dirty=false;
+function merge(a,b){const m=Object.assign(blank(),a);for(const k in b.items||{})if(!m.items[k]||b.items[k].t>m.items[k].t)m.items[k]=b.items[k];Object.assign(m.done,b.done);m.chest=m.chest===dstr(new Date())?m.chest:b.chest||m.chest;m.stars={...m.stars};for(const k in b.stars||{})m.stars[k]=Math.max(m.stars[k]||0,b.stars[k]);m.days=[...new Set([...m.days,...(b.days||[])])];m.xp=Math.max(m.xp,b.xp||0);return m}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function push(){if(!doc||saving){dirty=true;return}saving=true;dirty=false;try{await doc.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(dirty)setTimeout(push,1500)}
+function save(){local();push()}
+(async()=>{try{if(!window.claude?.use)return;const db=await window.claude.use("db"),user=await window.claude.use("user");if(!db||!user)return;const id=await user.id(),d=db.doc("data/users/"+id),snap=await d.get();if(snap.exists)S=merge(S,JSON.parse(JSON.stringify(snap.data())));doc=d;local();if(dirty)push();if(app.dataset.view==="home")home()}catch(e){}})();
+
+// ---- helpers ----
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
+const add=(p,...c)=>(p.append(...c.filter(Boolean)),p);
+function screen(view,...c){stopAll();app.dataset.view=view;app.replaceChildren(...c.filter(Boolean));if(view==="end")app.prepend(add(el("div","center"),chili("happy",130)));scrollTo(0,0)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let TTS=null,AC=null,muted=false,timer=null,rec=null,micOff=false;
+window.claude?.use?.("tts").then(t=>TTS=t).catch(()=>{});
+function browserSay(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-US";u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("es"));if(v)u.voice=v;speechSynthesis.speak(u)}
+function say(t,slow){t=t.replace(/\.\.\./g,"");if(TTS)TTS.speak(t,{language:"es",rate:slow?.7:.9}).catch(e=>{if(e?.code!=="viewer_stopped")browserSay(t)});else browserSay(t)}
+const speaker=t=>add(el("div","row center"),el("button","","🔊 Сонсох",()=>say(t)),el("button","","🐢 Удаан",()=>say(t,true)));
+function chili(mood,size){const d=el("span");const mouth=mood==="sad"?"M40 72q10-9 20 0":"M38 66q12 16 24 0z";
+ d.innerHTML=`<svg width="${size}" height="${size}" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 22q-4-16 12-19" stroke="#3ee6c4" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M22 40q28-32 56 0q10 40-14 56q-14 12-30 12q14-12-4-26q-16-18-8-42z" fill="#ff4d5e"/><path d="M26 32q24-18 48 0q-12-4-24 2q-12-6-24-2z" fill="#22b893"/><circle cx="38" cy="52" r="8" fill="#fff"/><circle cx="62" cy="52" r="8" fill="#fff"/><circle cx="39" cy="54" r="4" fill="#24124d"/><circle cx="61" cy="54" r="4" fill="#24124d"/><path d="${mouth}" fill="#5a0f25" stroke="#5a0f25" stroke-width="4" stroke-linecap="round"/></svg>`;return d.firstChild}
+const YES=["¡Genial!","¡Eso es!","¡Muy bien!","¡Fuego! 🔥","¡Perfecto!"],NO=["¡Casi! Бараг!","Otra vez. Дахиад!","No pasa nada."];
+const pick=a=>a[Math.random()*a.length|0];
+function react(good){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=add(el("div","toast"),chili(good?"happy":"sad",56),el("span","bubble",pick(good?YES:NO)));document.body.append(t);setTimeout(()=>t.remove(),1400)}
+function beep(good){react(good);if(muted)return;try{AC=AC||new AudioContext();AC.resume();(good?[660,880]:[220,160]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function party(){for(let i=0;i<24;i++){const c=el("span","fall",["🎉","⭐","🌮","💃","✨"][i%5]);c.style.left=Math.random()*95+"vw";c.style.animationDelay=Math.random()*.7+"s";document.body.append(c);setTimeout(()=>c.remove(),3000)}}
+const NUM={1:"uno",2:"dos",3:"tres",4:"cuatro",5:"cinco",6:"seis",7:"siete",8:"ocho",9:"nueve",10:"diez",20:"veinte",21:"veintiun",100:"cien"};
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\d+/g,n=>NUM[n]||n).replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function like(a,b){a=norm(a);b=norm(b);let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return 1-p[b.length]/Math.max(a.length,b.length,1)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function stopAll(){clearInterval(timer);if(rec){rec.onresult=rec.onerror=rec.onend=null;try{rec.abort()}catch(e){}rec=null}}
+// mic button plus typed fallback; done(passed, heard) fires once per attempt
+function answerBox(target,done){
+ const box=el("div"),msg=el("div","center mut"),inp=el("input");inp.placeholder="…эсвэл испаниар бич";inp.setAttribute("aria-label","Хариугаа испаниар бич");
+ const check=(alts,typed)=>{const best=Math.max(...alts.map(a=>like(a,target))),ok=best>=.75;msg.textContent=`${typed?"Чи бичсэн":"Би сонссон"}: "${alts[0]}" · ${Math.round(best*100)}% таарч байна`;beep(ok);done(ok)};
+ const mic=el("button","mic","🎤 Дараад ярь",()=>{if(rec)return;try{rec=new SR()}catch(e){return off()}rec.lang="es-US";rec.maxAlternatives=4;
+  rec.onresult=e=>check([...e.results[0]].map(r=>r.transcript));
+  rec.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error))off();else msg.textContent="Сонсогдсонгүй ээ. Дахиад хэлээдэх."};
+  rec.onend=()=>{rec=null;mic.classList.remove("live");mic.textContent="🎤 Дараад ярь"};
+  mic.classList.add("live");mic.textContent="👂 Сонсож байна…";try{rec.start()}catch(e){rec=null;off()}});
+ function off(){micOff=true;mic.hidden=true;msg.textContent="Микрофон энд ажиллахгүй байна. Хариугаа бич, эсвэл Chrome, Safari-аар нээ."}
+ if(!SR||micOff)off();
+ const form=add(el("form","row"),inp,el("button","","Шалгах"));form.onsubmit=e=>{e.preventDefault();if(inp.value.trim())check([inp.value],true)};
+ return add(box,mic,form,msg);
+}
+
+function touch(){const d=dstr(new Date());if(!S.days.includes(d))S.days.push(d)}
+function score(w,good){const it=S.items[w.k]||{box:0};it.box=good?Math.min(it.box+1,5):0;it.due=Date.now()+[0,1,2,4,9,21][it.box]*DAY;it.t=Date.now();S.items[w.k]=it;if(good)S.xp+=2;const d=dstr(new Date());if(!S.days.includes(d))S.days.push(d);save()}
+function streak(){let n=0,d=new Date();if(!S.days.includes(dstr(d)))d.setDate(d.getDate()-1);while(S.days.includes(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+const due=()=>ALL.filter(w=>S.items[w.k]&&S.items[w.k].due<=Date.now());
+const thisWeek=()=>Math.max(0,Math.min(U.length-1,Math.floor((Date.now()-START)/(7*DAY))));
+const back=(to)=>el("button","","← Буцах",to||home);
+
+// ---- screens ----
+const RANKS=[[0,"🧳 Дадлагажигч"],[200,"🧹 Үйлчлэгч"],[600,"🛎️ Ресепшн"],[1200,"🍽️ Зөөгч"],[2200,"☕ Бариста"],[3500,"🍹 Бармен"],[5500,"👑 Менежер"]];
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+const open_=u=>u.i===0||S.stars[u.i-1]>0||S.done[u.i-1]||u.i<=thisWeek();
+const GOALS=[[100,"🌮 Тако үдэш"],[400,"👟 Шинэ пүүз"],[900,"🎂 Төрсөн өдөр"],[1800,"💃 Бүжгийн үдэш"],[3000,"🦬 Байгальд аялал"],[5000,"🚗 Машинаар аялал"]];
+function daily(){
+ const d=dstr(new Date()),w=thisWeek(),list=shuffle([...new Set([...shuffle(due()).slice(0,4),...shuffle(U[w].words)])]).slice(0,8);
+ quiz(list,"⚡ 5 минутын даалгавар",()=>{if(S.chest===d)return home();S.chest=d;const bonus=20+(Math.random()*5|0)*10;S.xp+=bonus;touch();save();party();screen("end",add(el("div","card center"),el("div","big","🎁 Авдар нээгдлээ!"),el("div","big",`+$${bonus} цайны мөнгө`),el("p","","Маргааш ахиад ороод ирээрэй."),el("button","pri","Газрын зураг",home)))});
+}
+function home(){
+ try{sessionStorage.removeItem("turno-mn-at")}catch(e){}
+ const learned=ALL.filter(w=>(S.items[w.k]?.box||0)>=2).length,w=thisWeek(),d=due(),n=streak();
+ let r=0;while(RANKS[r+1]&&S.xp>=RANKS[r+1][0])r++;
+ const left=Math.max(0,Math.ceil((new Date(2027,4,31)-Date.now())/DAY)),done=S.chest===dstr(new Date());
+ const meter=(v,max)=>{const b=add(el("div","bar"),el("i"));b.firstChild.style.width=Math.min(100,v/max*100)+"%";return b};
+ const hero=add(el("div","hero"),chili("happy",96),el("div","bubble",done?"Өнөөдрийнхөө хийчихлээ шүү! Шалгалтаа өгчих үү? 😎":n?`${n} өдөр дараалаад явж байна! Бүү таслаарай 🔥`:"¡Hola! Би Чили байна. 5-хан минут хамт суух уу?"));
+ const rank=add(el("div","card"),add(el("div","hud"),el("span","",RANKS[r][1]),el("span","",`🔥 ${n}  ·  💵 $${S.xp}`)),meter(S.xp-RANKS[r][0],(RANKS[r+1]?.[0]||S.xp)-RANKS[r][0]),el("div","mut",`📚 ${learned}/${ALL.length} үг сурсан`));
+ const mission=add(el("div","card center"),el("div","big",done?"✅ Авдраа нээсэн":"🎁 Өдрийн авдар"),el("div","mut","8 асуулт, 5 орчим минут"),
+  add(el("div","row center"),el("button","pri",done?"Дахин тоглох":"⚡ ЭХЛЭХ",daily),d.length?el("button","",`⚔️ Давтах ${d.length}`,()=>quiz(shuffle(d).slice(0,15),"Давтлага",home)):null,el("button","",muted?"🔇":"🔔",()=>{muted=!muted;home()})));
+ const g=GOALS.find(x=>S.xp<x[0])||GOALS[GOALS.length-1];
+ const jar=add(el("div","card"),el("b","","🫙 Цайны мөнгөний сав (тоглоомын доллар)"),add(el("div","goal"),el("span","",g[1]),el("span","",`$${Math.min(S.xp,g[0])} / $${g[0]}`)),meter(S.xp,g[0]),el("div","mut",GOALS.filter(x=>S.xp>=x[0]).map(x=>x[1]).join("  ")||"Дүүргээд анхны наалтаа нээ."));
+ const map=el("div","map");U.forEach(u=>{const ok=open_(u);const b=el("button",`node c${u.i%5}`+(u.i===w?" now":""),null,()=>unit(u));b.disabled=!ok;
+  add(b,el("span","ico",ok?["👋","⏰","🙋","🛏️","🧽","🤝","🌮","📝","🍽️","🍹","🚌","🛍️","🎉","👨‍👩‍👧","🤒","📖","🧒","🚀","🙏","🔥","💬"][u.i]:"🔒"),add(el("span"),el("div","",`${u.i+1}. ${u.title}`),el("div","mut",`${stars(S.stars[u.i]||0)} · ${u.tag}`)));map.append(b)});
+ screen("home",el("h1","","Turno"),hero,mission,rank,jar,el("h2","","🗺️ Аяллын зураглал"),map,
+  el("p","mut","B1 түвшинд хүрэхийн тулд өдөрт 1–2 цаг испани бичлэг үзэж, долоо хоногт 3 удаа хүнтэй ярих хэрэгтэй."));
+}
+function unit(u){
+ try{sessionStorage.setItem("turno-mn-at",u.i)}catch(e){}
+ const g=(t,f)=>el("button","opt",t,f);
+ screen("unit",back(),el("h2","",`${u.i+1}-р шат: ${u.title}`),el("div","mut",stars(S.stars[u.i]||0)),add(el("div","card"),el("b","","💡 Зөвлөгөө"),el("div","",u.tip)),
+  g("🃏 Карт цуглуулах",()=>cards(u,0)),g("⚡ Хурдан тааруулах",()=>match(u)),g("🎤 Дуудаж ярих",()=>speak(u,shuffle(u.words).slice(0,8),0,0)),
+  g("👂 Сонсох тоглоом",()=>quiz(shuffle(u.words).slice(0,10),"Сонсох тоглоом",()=>unit(u),null,true)),
+  g("🧩 Өгүүлбэр бүтээх",()=>build(u,shuffle([...u.words,...u.talk].filter(x=>x.es.split(" ").length>2)).slice(0,6),0)),
+  g("🎭 Дүрд тоглох",()=>talk(u,0)),el("button","opt pri center","👹 ШАЛГАЛТ (од цуглуул)",()=>boss(u)));
+}
+function cards(u,n){
+ if(n>=u.words.length)return unit(u);const w=u.words[n];const ans=el("div","big",w.en);ans.hidden=true;
+ const rate=add(el("div","row"),el("button","","Ахиад үзье",()=>{score(w,false);cards(u,n+1)}),el("button","pri","Мэднэ ээ",()=>{score(w,true);cards(u,n+1)}));rate.hidden=true;
+ const show=el("button","opt center","Карт эргүүлэх",()=>{ans.hidden=rate.hidden=false;show.hidden=true});
+ screen("cards",back(()=>unit(u)),el("p","mut",`Карт ${n+1}/${u.words.length}. Чангаар хэл.`),add(el("div","card center"),el("div","big",w.es),speaker(w.es),ans),show,rate);say(w.es);
+}
+function match(u){
+ const set=shuffle(u.words).slice(0,6);let sel=null,left=set.length,t=60;
+ const clock=el("span","","⏱ 60"),grid=el("div","match"),es=shuffle(set),en=shuffle(set),end=won=>{stopAll();if(won){S.xp+=10+t;touch();save();party()}screen("end",add(el("div","card center"),el("div","big",won?`🏆 ${t} секунд үлдээд бүгдийг тааруулав!`:"⌛ Хугацаа дууслаа"),el("button","pri","Дахин тоглох",()=>match(u)),el("button","","Буцах",()=>unit(u))))};
+ es.forEach((a,i)=>[[a,"es"],[en[i],"en"]].forEach(([w,side])=>{const b=el("button","",w[side],()=>{if(side==="es")say(w.es);if(!sel||sel.side===side){sel?.b.classList.remove("sel");sel={w,side,b};b.classList.add("sel");return}
+  if(sel.w===w){beep(true);b.classList.add("gone");sel.b.classList.add("gone");score(w,true);if(!--left)end(true)}else{beep(false);t=Math.max(1,t-3)}sel.b.classList.remove("sel");sel=null});grid.append(b)}));
+ screen("match",back(()=>unit(u)),add(el("div","hud"),el("span","","Испани + монгол хосыг дар"),clock),grid);
+ timer=setInterval(()=>{clock.textContent="⏱ "+(--t);if(t<=0)end(false)},1000);
+}
+function speak(u,list,n,right){
+ if(n>=list.length){S.xp+=right*5;save();if(right>=list.length*.7)party();return screen("end",add(el("div","card center"),el("div","big",`🎤 ${right} / ${list.length}`),el("button","pri","Дуусгах",()=>unit(u))))}
+ const w=list[n];let passed=false;const next=el("button","pri","Алгасах",()=>speak(u,list,n+1,right+(passed?1:0)));
+ screen("speak",back(()=>unit(u)),el("p","mut",`Ярих ${n+1}/${list.length}`),add(el("div","card center"),el("div","big",w.es),el("div","mut",w.en),speaker(w.es)),
+  answerBox(w.es,ok=>{if(ok&&!passed){passed=true;score(w,true);next.textContent="Дараах ✅"}}),next);
+}
+function boss(u){
+ const list=shuffle(u.words).slice(0,10);let n=0,hearts=3,combo=0;
+ (function next(){
+  if(hearts<1||n>=list.length){const won=hearts>0;if(won){S.stars[u.i]=Math.max(S.stars[u.i]||0,hearts);S.done[u.i]=1;S.xp+=20*hearts;party()}touch();save();
+   return screen("end",add(el("div","card center"),el("div","big",won?stars(hearts):"💔 Энэ удаа болсонгүй"),el("p","",won?"¡Ganaste! Дараагийн шат нээгдлээ.":"Картаа нэг гүйлгэж хараад дахиад оролдоорой."),el("button","pri",won?"Газрын зураг":"Дахин оролдох",won?home:()=>boss(u)),el("button","","Буцах",()=>unit(u))))}
+  const w=list[n],type=n%3;let answered=false;const go=el("button","pri","Дараах ▶",()=>{n++;next()});go.hidden=true;const fb=el("div","big");
+  const result=good=>{if(answered)return;answered=true;score(w,good);if(good){combo++;S.xp+=combo}else{combo=0;hearts--}fb.textContent=good?(combo>1?`🔥 Комбо x${combo}`:"✅ ¡Bien!"):"💥 "+w.es+" = "+w.en;hud.firstChild.textContent="❤️".repeat(hearts)+"🖤".repeat(3-hearts);go.hidden=false};
+  const hud=add(el("div","hud"),el("span","","❤️".repeat(hearts)+"🖤".repeat(3-hearts)),el("span","",`${n+1}/${list.length}`));
+  const body=[];
+  if(type===2){body.push(add(el("div","card center"),el("div","mut","👤 Үүнийг испаниар хэл:"),el("div","big",w.en)),answerBox(w.es,ok=>result(ok)),el("button","","Мэдэхгүй ээ (нэг зүрх хасагдана)",()=>result(false)))}
+  else{const f=type===1?"es":"en";body.push(type===1?add(el("div","card center"),el("div","mut","Испаниар яаж хэлэх вэ?"),el("div","big",w.en)):add(el("div","card center"),el("div","big","👂 Юу гэж сонсогдов?"),speaker(w.es)));
+   const opts=shuffle([w,...shuffle(ALL.filter(x=>x[f]!==w[f])).slice(0,3)]);const btns=opts.map(o=>el("button","opt",o[f],function(){if(answered)return;const good=o===w;beep(good);this.classList.add(good?"ok":"no");btns[opts.indexOf(w)].classList.add("ok");if(type===1)say(w.es);result(good)}));body.push(...btns)}
+  screen("boss",back(()=>unit(u)),hud,...body,fb,go);if(type===0)say(w.es);
+ })();
+}
+function quiz(list,name,exit,u,listen){
+ let n=0,right=0;
+ (function next(){
+  if(n>=list.length){if(right>=list.length*.8)party();return screen("end",add(el("div","card center"),el("div","big",`${right} / ${list.length}`),el("p","",right>=list.length*.8?"¡Muy bien! Мундаг байна.":"Болж л байна. Ахиад нэг үзэх үү?"),el("button","pri","Дуусгах",exit)))}
+  const w=list[n],toEs=!listen&&n%2===1,field=toEs?"es":"en";
+  const opts=shuffle([w,...shuffle(ALL.filter(x=>x[field]!==w[field])).slice(0,3)]);
+  const bar=add(el("div","bar"),el("i"));bar.firstChild.style.width=n/list.length*100+"%";
+  const head=listen?add(el("div","card center"),el("div","big","Юу гэж сонсогдов?"),speaker(w.es)):add(el("div","card center"),el("div","mut",toEs?"Испаниар яаж хэлэх вэ?":"Ямар утгатай вэ?"),el("div","big",toEs?w.en:w.es),toEs?null:speaker(w.es));
+  let answered=false;const go=el("button","pri","Дараах",()=>{n++;next()});go.hidden=true;
+  const btns=opts.map(o=>el("button","opt",o[field],function(){if(answered)return;answered=true;const good=o===w;if(good)right++;beep(good);score(w,good);this.classList.add(good?"ok":"no");btns[opts.indexOf(w)].classList.add("ok");if(listen)head.append(el("div","",w.es+" = "+w.en));else if(toEs)say(w.es);go.hidden=false}));
+  screen("quiz",back(exit),el("p","mut",name),bar,head,...btns,go);if(listen)say(w.es);
+ })();
+}
+function build(u,list,n){
+ if(n>=list.length){party();return unit(u)}const w=list[n],parts=w.es.split(" ");let picked=[];
+ const line=el("div","card center"),bank=el("div","row"),msg=el("div","big");
+ const next=el("button","pri","Дараах",()=>build(u,list,n+1));next.hidden=true;
+ const tiles=shuffle(parts.map((p,i)=>({p,i})));
+ function draw(){line.textContent=picked.length?picked.map(t=>t.p).join(" "):"Үгсийг дарааллаар нь дар";bank.replaceChildren(...tiles.filter(t=>!picked.includes(t)).map(t=>el("button","",t.p,()=>{picked.push(t);draw();if(picked.length===parts.length){const good=picked.map(x=>x.p).join(" ")===w.es;beep(good);if(good){S.xp+=3;touch();save()}msg.textContent=good?"✅ ¡Correcto!":"Хариу: "+w.es;say(w.es);next.hidden=false}})))}
+ screen("build",back(()=>unit(u)),el("p","mut",`Испаниар хэл (${n+1}/${list.length}):`),el("div","big",w.en),line,bank,el("button","","Дахин эхлэх",()=>{picked=[];msg.textContent="";next.hidden=true;draw()}),msg,next);draw();
+}
+function talk(u,n){
+ if(n>=u.talk.length){S.xp+=15;touch();save();party();return screen("end",add(el("div","card center"),el("div","big","🎭 Үзэгдэл дууслаа! +15 оноо"),el("button","pri","Дуусгах",()=>unit(u))))}
+ const chat=u.talk.slice(0,n).map(l=>add(el("div","card "+(l.you?"you":"them")),el("div","",l.es),el("div","mut",l.en)));
+ const l=u.talk[n],next=el("button","pri",l.you?"Алгасах":"Дараах ▶",()=>talk(u,n+1));
+ const cur=add(el("div","card "+(l.you?"you":"them")),el("div","mut",l.you?"🎤 Чиний ээлж: "+l.en:"👤 Нөгөө хүн"),el("div","big",l.es),l.you?null:el("div","mut",l.en),speaker(l.es));
+ screen("talk",back(()=>unit(u)),...chat,cur,l.you?answerBox(l.es,ok=>{if(ok){S.xp+=5;next.textContent="Дараах ▶"}}):null,next);
+ next.scrollIntoView({block:"end"});if(!l.you)say(l.es);
+}
+home();
+try{const at=sessionStorage.getItem("turno-mn-at");if(at!==null&&U[at])unit(U[at])}catch(e){}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
