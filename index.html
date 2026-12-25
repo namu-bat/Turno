@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turno">
+<meta name="theme-color" content="#24124d">
+<title>Turno: Spanish for Hotel and Restaurant Work</title>
+<meta name="claude:search" content="A Spanish learning game with 21 levels on everyday talk, hotel housekeeping and restaurant service. Speak into the mic, listen, match pairs against the clock and beat boss shifts with hearts, stars, ranks and a daily streak.">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#1f2a33;--mut:#66727c;--line:#e8ddcc;--acc:#c8442f;--acc2:#12766b;--ok:#e2f4ea;--no:#fbe4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#14191e;--card:#1e252c;--ink:#eef1f3;--mut:#9aa6af;--line:#303a43;--acc:#f07a63;--acc2:#4fc3b4;--ok:#17382b;--no:#44231f}}
+:root[data-theme="dark"]{--bg:#14191e;--card:#1e252c;--ink:#eef1f3;--mut:#9aa6af;--line:#303a43;--acc:#f07a63;--acc2:#4fc3b4;--ok:#17382b;--no:#44231f}
+:root[data-theme="light"]{--bg:#fbf6ee;--card:#fff;--ink:#1f2a33;--mut:#66727c;--line:#e8ddcc;--acc:#c8442f;--acc2:#12766b;--ok:#e2f4ea;--no:#fbe4e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 16px 60px}
+h1{margin:0;font-size:2rem;color:var(--acc);letter-spacing:-.02em}h2{font-size:1.2rem;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:.9rem}
+.card h2{margin-top:0}.card .row{margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--acc2)}button:focus-visible{outline:3px solid var(--acc2)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.ok{background:var(--ok);border-color:var(--acc2)}.opt.no{background:var(--no);border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.stats b{display:block;font-size:1.4rem;color:var(--acc2)}
+.unit{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:6px 0}.unit.now{border-color:var(--acc)}
+.row.center{justify-content:center}.big{font-size:1.6rem;font-weight:700;text-align:center;margin:18px 0 6px}.center{text-align:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+.you{border-left:4px solid var(--acc)}.them{border-left:4px solid var(--acc2)}
+.map{display:flex;flex-direction:column;gap:10px;align-items:center}
+.node{width:78%;border-radius:40px;display:flex;gap:12px;align-items:center;text-align:left;border-bottom-width:6px}
+.node:nth-child(4n+2){transform:translateX(12%)}.node:nth-child(4n){transform:translateX(-12%)}.node.now{border-color:var(--acc)}.node:disabled{opacity:.45;cursor:default}
+.ico{font-size:1.9rem}.hud{display:flex;justify-content:space-between;font-weight:700;margin:8px 0}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match button{min-height:62px}.match .sel{border-color:var(--acc)}.match .gone{visibility:hidden}
+.mic{font-size:1.3rem;border-radius:40px;padding:14px 26px;display:block;margin:10px auto}.mic.live{background:var(--no);border-color:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;flex:1;min-width:0}
+.fall{position:fixed;top:-40px;font-size:1.6rem;pointer-events:none;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+</style>
+<style>
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--bg:#24124d;--card:#35206b;--ink:#fff;--mut:#cbbdf5;--line:#553a9c;--acc:#ff5d8f;--acc2:#3ee6c4;--ok:#11705a;--no:#8e2450}
+body{background:radial-gradient(circle at 15% 0,#6a2fb0 0,transparent 55%),radial-gradient(circle at 100% 40%,#b8336f66 0,transparent 50%),#24124d;background-attachment:fixed;font-family:"Nunito",ui-rounded,system-ui,sans-serif}
+h1{font-size:2.6rem;color:#ffd23f;text-shadow:0 4px 0 #c2417a;margin:0}
+button{font-weight:800;border-width:0;border-bottom:5px solid #1c0d40;background:#4a2f8f;border-radius:18px;transition:transform .08s}
+button:active{transform:translateY(3px);border-bottom-width:2px}
+.pri{background:linear-gradient(#ffdb4d,#ffb52e);color:#3a1600;border-bottom-color:#b86a00}
+.card{border:0;border-radius:22px;box-shadow:0 6px 0 #1c0d40}
+.opt.ok{background:#14936f}.opt.no{background:#c2305f}.big{font-size:1.9rem}
+.bar{height:14px;border-radius:9px;background:#1c0d40}.bar i{background:linear-gradient(90deg,#3ee6c4,#ffd23f);transition:width .5s}
+.node{color:#fff;border-bottom:7px solid #0006;padding:14px 18px}.node .mut{color:#fffc}
+.node.c0{background:#e0447c}.node.c1{background:#0f9d8a}.node.c2{background:#e8761e}.node.c3{background:#3d6df0}.node.c4{background:#8b45d6}
+.node.now{outline:4px solid #ffd23f;animation:glow 1.4s infinite}@keyframes glow{50%{box-shadow:0 0 24px #ffd23f}}.node:disabled{background:#3b2a6b;animation:none}
+.ico{font-size:2.3rem}.hero{display:flex;gap:10px;align-items:center}.hero svg{flex:none;animation:bob 2s ease-in-out infinite}
+.bubble{background:#fff;color:#2a1055;border-radius:18px;padding:10px 14px;font-weight:800}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:9;white-space:nowrap;animation:pop 1.3s forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;margin-top:-30px}15%,80%{opacity:1;margin-top:0}100%{opacity:0}}
+.goal{display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<main id="app"><h1>Turno</h1><p class="mut">Loading your lessons…</p></main>
+<script>
+// [title, job tag, grammar tip, "spanish|english;...", dialogue "them or you:spanish|english;..."]
+const U=[
+["Hello!","Everyday","Use tú with friends and coworkers. Use usted with guests and older people.","hola|hello;buenos días|good morning;buenas tardes|good afternoon;buenas noches|good evening, good night;¿cómo estás?|how are you?;muy bien, gracias|very well, thanks;¿y tú?|and you?;mucho gusto|nice to meet you;por favor|please;gracias|thank you;de nada|you're welcome;perdón|sorry, excuse me;hasta mañana|see you tomorrow;no entiendo|I don't understand;más despacio, por favor|slower, please","t:¡Hola! Buenos días.|Hi! Good morning.;y:Buenos días. ¿Cómo estás?|Good morning. How are you?;t:Bien, gracias. ¿Y tú?|Good, thanks. And you?;y:Muy bien. Mucho gusto.|Very well. Nice to meet you."],
+["Numbers and time","Both jobs","Use es la for one o'clock and son las for all other hours.","uno, dos, tres|one, two, three;cuatro, cinco, seis|four, five, six;siete, ocho, nueve, diez|seven, eight, nine, ten;veinte|twenty;cien|one hundred;¿qué hora es?|what time is it?;son las tres|it's three o'clock;es la una y media|it's half past one;hoy|today;mañana|tomorrow;ayer|yesterday;lunes y martes|Monday and Tuesday;el fin de semana|the weekend;¿a qué hora empiezo?|what time do I start?;a las ocho|at eight o'clock","y:¿A qué hora empiezo mañana?|What time do I start tomorrow?;t:A las ocho y media.|At half past eight.;y:¿Y a qué hora termino?|And what time do I finish?;t:A las cuatro.|At four."],
+["About me","Everyday","Ser is for who you are (soy estudiante). Estar is for where or how you are right now (estoy cansado).","me llamo...|my name is...;soy de otro país|I'm from another country;tengo veintiún años|I'm 21 years old;soy estudiante|I'm a student;estudio en la universidad|I study at university;trabajo en un hotel|I work at a hotel;vivo en el centro|I live downtown;¿de dónde eres?|where are you from?;¿cuántos años tienes?|how old are you?;hablo un poco de español|I speak a little Spanish;estoy aprendiendo|I'm learning;me gusta viajar|I like to travel;es mi primer verano aquí|it's my first summer here;¿cómo se dice...?|how do you say...?;¿puedes repetir?|can you repeat?","t:¿De dónde eres?|Where are you from?;y:Soy de otro país. Soy estudiante.|I'm from another country. I'm a student.;t:¡Qué interesante! ¿Hablas español?|How interesting! Do you speak Spanish?;y:Un poco. Estoy aprendiendo.|A little. I'm learning."],
+["Hotel rooms","Housekeeping","Nouns are masculine (el) or feminine (la). Learn the article with the word.","la habitación|the room;la cama|the bed;las sábanas|the sheets;la almohada|the pillow;la manta|the blanket;la toalla|the towel;el baño|the bathroom;la ducha|the shower;el inodoro|the toilet;el espejo|the mirror;la basura|the trash;el jabón|the soap;el papel higiénico|the toilet paper;la llave|the key;el pasillo|the hallway","t:¿Dónde están las toallas limpias?|Where are the clean towels?;y:En el carrito, en el pasillo.|On the cart, in the hallway.;t:Falta jabón en el baño.|There's no soap in the bathroom.;y:Ahora lo traigo.|I'll bring it now."],
+["Cleaning","Housekeeping","Hay que + verb means it needs to be done: hay que limpiar.","limpiar|to clean;lavar|to wash;barrer|to sweep;trapear|to mop;aspirar|to vacuum;hacer la cama|to make the bed;cambiar las sábanas|to change the sheets;sacar la basura|to take out the trash;sucio|dirty;limpio|clean;hay que limpiar|it needs cleaning;ya terminé|I already finished;todavía no|not yet;servicio de limpieza|housekeeping;¿puedo pasar?|may I come in?","y:Servicio de limpieza. ¿Puedo pasar?|Housekeeping. May I come in?;t:Sí, pero más tarde, por favor.|Yes, but later, please.;y:Claro. ¿A qué hora?|Sure. What time?;t:A las dos.|At two."],
+["Coworkers","Both jobs","Querer, poder and tener change their stem: quiero, puedo, tengo.","¿me puedes ayudar?|can you help me?;claro que sí|of course;necesito ayuda|I need help;ahora mismo|right now;un momento|one moment;¿qué hago ahora?|what do I do now?;¿está bien así?|is it okay like this?;buen trabajo|good job;estoy ocupado|I'm busy;tengo un descanso|I have a break;¿quieres comer conmigo?|do you want to eat with me?;no te preocupes|don't worry;¿me enseñas?|will you show me?;te toca a ti|it's your turn;nos vemos|see you","y:¿Me puedes ayudar con la cama?|Can you help me with the bed?;t:Claro que sí. Un momento.|Of course. One moment.;y:Gracias. ¿Está bien así?|Thanks. Is it okay like this?;t:¡Perfecto! Buen trabajo.|Perfect! Good job."],
+["Food and drinks","Restaurant","Me gusta for one thing, me gustan for several things.","el agua|the water;el hielo|the ice;la carne|the meat;el pollo|the chicken;el pescado|the fish;las verduras|the vegetables;la ensalada|the salad;la sopa|the soup;el arroz|the rice;las papas|the potatoes;el postre|the dessert;picante|spicy;sin cebolla|without onion;soy alérgico a...|I'm allergic to...;¡qué rico!|how tasty!","t:¿Te gusta la comida picante?|Do you like spicy food?;y:Un poco. Me gustan las papas.|A little. I like potatoes.;t:Prueba esto.|Try this.;y:¡Qué rico!|How tasty!"],
+["Taking orders","Server","Say ¿Qué le gustaría? to guests. It is more polite than ¿Qué quiere?","bienvenidos|welcome;¿cuántas personas?|how many people?;por aquí, por favor|this way, please;aquí está el menú|here is the menu;¿qué le gustaría tomar?|what would you like to drink?;¿están listos para pedir?|are you ready to order?;¿qué le gustaría comer?|what would you like to eat?;yo recomiendo...|I recommend...;¿algo más?|anything else?;¿qué término quiere la carne?|how would you like the meat cooked?;término medio|medium;bien cocido|well done;¿con arroz o papas?|with rice or potatoes?;muy buena elección|very good choice;enseguida|right away","y:Bienvenidos. ¿Cuántas personas?|Welcome. How many people?;t:Dos, por favor.|Two, please.;y:Por aquí. ¿Qué le gustaría tomar?|This way. What would you like to drink?;t:Dos limonadas.|Two lemonades.;y:Muy bien, enseguida.|Very good, right away."],
+["Serving and the bill","Server","Lo and la replace a noun: ¿La cuenta? Ahora la traigo.","aquí tiene|here you are;cuidado, está caliente|careful, it's hot;¿todo está bien?|is everything okay?;buen provecho|enjoy your meal;¿puedo llevarme esto?|may I take this?;el tenedor|the fork;el cuchillo|the knife;la cuchara|the spoon;la servilleta|the napkin;la cuenta|the bill;¿juntos o separados?|together or separate?;¿con tarjeta o en efectivo?|card or cash?;la propina|the tip;gracias por venir|thanks for coming;que tengan buena noche|have a good night","t:La cuenta, por favor.|The bill, please.;y:Claro. ¿Juntos o separados?|Sure. Together or separate?;t:Juntos, con tarjeta.|Together, by card.;y:Gracias por venir. Que tengan buena noche.|Thanks for coming. Have a good night."],
+["Bar and café","Barista and bartender","Un or una + drink: un café, una cerveza.","un café con leche|a coffee with milk;sin azúcar|without sugar;leche de avena|oat milk;¿para aquí o para llevar?|for here or to go?;¿grande o pequeño?|large or small?;una cerveza|a beer;una copa de vino|a glass of wine;un cóctel|a cocktail;con hielo|with ice;sin alcohol|non-alcoholic;¿me muestra su identificación?|may I see your ID?;lo siento, no puedo servirle|sorry, I can't serve you;otra ronda|another round;salud|cheers;cerramos a las dos|we close at two","t:Una cerveza, por favor.|A beer, please.;y:Claro. ¿Me muestra su identificación?|Sure. May I see your ID?;t:Aquí está.|Here it is.;y:Gracias. Aquí tiene. ¡Salud!|Thanks. Here you are. Cheers!"],
+["Getting around","Everyday","Ir a + place: voy al trabajo (a + el = al).","¿dónde está...?|where is...?;a la derecha|to the right;a la izquierda|to the left;todo derecho|straight ahead;cerca|near;lejos|far;la parada del autobús|the bus stop;el aeropuerto|the airport;voy al trabajo|I'm going to work;¿me puedes llevar?|can you give me a ride?;¿cuánto cuesta el viaje?|how much is the ride?;estoy en camino|I'm on my way;llego tarde|I'm running late;la calle|the street;a pie|on foot","y:¿Me puedes llevar al trabajo mañana?|Can you give me a ride to work tomorrow?;t:Sí. ¿A qué hora?|Yes. What time?;y:A las siete. ¿Cuánto cuesta?|At seven. How much?;t:Diez dólares.|Ten dollars."],
+["Shopping and money","Everyday","Este / esta = this. Ese / esa = that.","¿cuánto cuesta?|how much is it?;es muy caro|it's very expensive;es barato|it's cheap;¿tiene descuento?|is there a discount?;me lo llevo|I'll take it;solo estoy mirando|I'm just looking;¿me lo puedo probar?|can I try it on?;la talla|the size;la tienda|the store;la ropa|the clothes;los zapatos|the shoes;el dinero|the money;el cambio|the change;el sueldo|the pay;ahorrar|to save money","t:¿Le puedo ayudar?|Can I help you?;y:Sí. ¿Cuánto cuestan estos zapatos?|Yes. How much are these shoes?;t:Treinta dólares.|Thirty dollars.;y:Es barato. Me los llevo.|That's cheap. I'll take them."],
+["Free time","Everyday","Voy a + verb talks about plans: voy a bailar.","el tiempo libre|free time;mi día libre|my day off;salir con amigos|to go out with friends;bailar|to dance;escuchar música|to listen to music;hacer senderismo|to go hiking;ir al cine|to go to the movies;¿qué vas a hacer?|what are you going to do?;voy a descansar|I'm going to rest;¿quieres venir?|do you want to come?;¡vamos!|let's go!;no puedo hoy|I can't today;otro día|another day;fue divertido|it was fun;el concierto|the concert","t:¿Qué vas a hacer en tu día libre?|What are you doing on your day off?;y:Voy a ir a un concierto. ¿Quieres venir?|I'm going to a concert. Want to come?;t:¡Sí, vamos!|Yes, let's go!;y:Genial. Nos vemos a las seis.|Great. See you at six."],
+["Family and friends","Everyday","Mi, tu, su add -s for plurals: mis padres.","mi familia|my family;mi mamá|my mom;mi papá|my dad;mi hermano|my brother;mi hermana|my sister;mis padres|my parents;mis abuelos|my grandparents;el novio|the boyfriend;la novia|the girlfriend;mi mejor amiga|my best friend;¿tienes hermanos?|do you have siblings?;soy el mayor|I'm the oldest;los extraño|I miss them;simpático|nice, friendly;divertido|funny","t:¿Tienes hermanos?|Do you have siblings?;y:Sí, tengo una hermana.|Yes, I have a sister.;t:¿Extrañas a tu familia?|Do you miss your family?;y:Sí, los extraño mucho.|Yes, I miss them a lot."],
+["Feelings and health","Both jobs","Use estar for feelings and me duele for pain: me duele la espalda.","estoy cansado|I'm tired;estoy feliz|I'm happy;estoy nervioso|I'm nervous;tengo hambre|I'm hungry;tengo sed|I'm thirsty;tengo calor|I'm hot;me duele la espalda|my back hurts;me duele la cabeza|I have a headache;estoy enfermo|I'm sick;me corté|I cut myself;necesito un médico|I need a doctor;la farmacia|the pharmacy;no puedo trabajar hoy|I can't work today;¿estás bien?|are you okay?;necesito sentarme|I need to sit down","t:¿Estás bien?|Are you okay?;y:No mucho. Me duele la espalda.|Not really. My back hurts.;t:Siéntate un momento.|Sit down for a moment.;y:Gracias. Necesito agua.|Thanks. I need water."],
+["What happened","Both jobs","Past (preterite): limpié, serví, comí. For I, the ending is -é or -í.","limpié diez habitaciones|I cleaned ten rooms;ayer trabajé|I worked yesterday;comí en el hotel|I ate at the hotel;serví muchas mesas|I served many tables;llegué temprano|I arrived early;salí a las cuatro|I left at four;¿qué pasó?|what happened?;se rompió un vaso|a glass broke;un huésped dejó esto|a guest left this;encontré un teléfono|I found a phone;me olvidé|I forgot;ya lo hice|I already did it;gané buenas propinas|I earned good tips;fue un día largo|it was a long day;hablé con el jefe|I talked to the boss","t:¿Cómo fue tu día?|How was your day?;y:Fue largo. Limpié quince habitaciones.|It was long. I cleaned fifteen rooms.;t:¿Quince? ¿Qué más pasó?|Fifteen? What else happened?;y:Encontré un teléfono y hablé con el jefe.|I found a phone and talked to the boss."],
+["How it used to be","Everyday","Imperfect is for habits and descriptions: vivía, estudiaba, era, iba.","cuando era niño|when I was a child;vivía en el campo|I used to live in the countryside;estudiaba mucho|I used to study a lot;jugaba afuera|I used to play outside;hacía mucho frío|it was very cold;siempre íbamos al campo|we always went to the countryside;mi abuela cocinaba|my grandma used to cook;no me gustaba|I didn't like it;había nieve|there was snow;antes|before;ahora|now;a veces|sometimes;nunca|never;siempre|always;mientras trabajaba|while I was working","t:¿Cómo era tu vida de niño?|What was your life like as a child?;y:Vivía en el norte. Hacía mucho frío.|I lived in the north. It was very cold.;t:¿Qué hacías en verano?|What did you do in summer?;y:Siempre íbamos al campo.|We always went to the countryside."],
+["The future","Everyday","Future: add -é to the whole verb: trabajaré, viajaré.","trabajaré aquí|I will work here;volveré en septiembre|I will go back in September;viajaré al parque|I will travel to the park;aprenderé más|I will learn more;la próxima semana|next week;el año que viene|next year;mi meta es...|my goal is...;quiero ser...|I want to be...;después de la universidad|after university;tal vez|maybe;seguro|for sure;depende|it depends;cuando termine|when I finish;tengo ganas de...|I'm looking forward to...;ojalá|I hope so","t:¿Qué harás después del verano?|What will you do after summer?;y:Volveré a casa en septiembre.|I'll go back home in September.;t:¿Y antes?|And before that?;y:Tal vez viajaré al parque.|Maybe I'll travel to the park."],
+["Polite requests","Both jobs","Conditional sounds polite: ¿Podría...? Me gustaría...","¿podría ayudarme?|could you help me?;me gustaría...|I would like...;¿le importaría esperar?|would you mind waiting?;¿podría firmar aquí?|could you sign here?;con mucho gusto|with pleasure;permítame|allow me;¿qué le parece...?|how about...?;sería mejor...|it would be better...;¿podría cambiar mi horario?|could I change my schedule?;¿sería posible?|would it be possible?;en diez minutos|in ten minutes;se lo traigo|I'll bring it to you;no hay problema|no problem;disculpe la espera|sorry for the wait;a sus órdenes|at your service","t:¿Podría traerme otra toalla?|Could you bring me another towel?;y:Con mucho gusto. Se la traigo en diez minutos.|With pleasure. I'll bring it in ten minutes.;t:Muchas gracias.|Thank you very much.;y:A sus órdenes.|At your service."],
+["Problems","Both jobs","Apologize, say what you will do, then say when.","lo siento mucho|I'm very sorry;hay un problema|there's a problem;no funciona|it doesn't work;el aire acondicionado|the air conditioning;está frío|it's cold;no pedí esto|I didn't order this;tiene razón|you're right;lo voy a arreglar|I'm going to fix it;voy a llamar al gerente|I'll call the manager;¿qué pasa?|what's wrong?;la queja|the complaint;mantenimiento|maintenance;fue un error|it was a mistake;cálmese, por favor|please calm down;gracias por su paciencia|thanks for your patience","t:Disculpe, no pedí esto.|Excuse me, I didn't order this.;y:Lo siento mucho. Fue un error.|I'm very sorry. It was a mistake.;t:Tengo mucha hambre.|I'm very hungry.;y:Lo voy a arreglar ahora. Gracias por su paciencia.|I'll fix it now. Thanks for your patience."],
+["Opinions","Everyday","After espero que and quiero que, the verb changes: espero que estés bien.","creo que...|I think that...;para mí...|for me...;estoy de acuerdo|I agree;no estoy seguro|I'm not sure;porque|because;pero|but;aunque|although;por eso|that's why;es más fácil que...|it's easier than...;lo mejor es...|the best thing is...;espero que estés bien|I hope you're well;quiero que vengas|I want you to come;me parece bien|sounds good to me;¿qué opinas?|what do you think?;en mi país...|in my country...","t:¿Qué opinas de esta ciudad?|What do you think of this city?;y:Creo que es tranquilo, pero me gusta.|I think it's quiet, but I like it.;t:¿Es diferente de tu país?|Is it different from your country?;y:Sí, aunque la gente también es amable.|Yes, although people are friendly too."]
+].map((u,i)=>({i,title:u[0],tag:u[1],tip:u[2],words:u[3].split(";").map((s,j)=>{const [es,en]=s.split("|");return{k:i+"."+j,es,en}}),talk:u[4].split(";").map(s=>{const [es,en]=s.slice(2).split("|");return{you:s[0]==="y",es,en}})}));
+const ALL=U.flatMap(u=>u.words), START=new Date(2027,0,4), KEY="turno-v1", DAY=864e5;
+const app=document.getElementById("app");
+const dstr=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const blank=()=>({items:{},done:{},stars:{},days:[],xp:0});
+let S=blank();
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+
+// ---- saving: this browser, plus your private cloud copy ----
+let doc=null,saving=false,dirty=false;
+function merge(a,b){const m=Object.assign(blank(),a);for(const k in b.items||{})if(!m.items[k]||b.items[k].t>m.items[k].t)m.items[k]=b.items[k];Object.assign(m.done,b.done);m.chest=m.chest===dstr(new Date())?m.chest:b.chest||m.chest;m.stars={...m.stars};for(const k in b.stars||{})m.stars[k]=Math.max(m.stars[k]||0,b.stars[k]);m.days=[...new Set([...m.days,...(b.days||[])])];m.xp=Math.max(m.xp,b.xp||0);return m}
+function local(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function push(){if(!doc||saving){dirty=true;return}saving=true;dirty=false;try{await doc.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(dirty)setTimeout(push,1500)}
+function save(){local();push()}
+(async()=>{try{if(!window.claude?.use)return;const db=await window.claude.use("db"),user=await window.claude.use("user");if(!db||!user)return;const id=await user.id(),d=db.doc("data/users/"+id),snap=await d.get();if(snap.exists)S=merge(S,JSON.parse(JSON.stringify(snap.data())));doc=d;local();if(dirty)push();if(app.dataset.view==="home")home()}catch(e){}})();
+
+// ---- helpers ----
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
+const add=(p,...c)=>(p.append(...c.filter(Boolean)),p);
+function screen(view,...c){stopAll();app.dataset.view=view;app.replaceChildren(...c.filter(Boolean));if(view==="end")app.prepend(add(el("div","center"),chili("happy",130)));scrollTo(0,0)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let TTS=null,AC=null,muted=false,timer=null,rec=null,micOff=false;
+window.claude?.use?.("tts").then(t=>TTS=t).catch(()=>{});
+function browserSay(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-US";u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("es"));if(v)u.voice=v;speechSynthesis.speak(u)}
+function say(t,slow){t=t.replace(/\.\.\./g,"");if(TTS)TTS.speak(t,{language:"es",rate:slow?.7:.9}).catch(e=>{if(e?.code!=="viewer_stopped")browserSay(t)});else browserSay(t)}
+const speaker=t=>add(el("div","row center"),el("button","","🔊 Listen",()=>say(t)),el("button","","🐢 Slow",()=>say(t,true)));
+function chili(mood,size){const d=el("span");const mouth=mood==="sad"?"M40 72q10-9 20 0":"M38 66q12 16 24 0z";
+ d.innerHTML=`<svg width="${size}" height="${size}" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 22q-4-16 12-19" stroke="#3ee6c4" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M22 40q28-32 56 0q10 40-14 56q-14 12-30 12q14-12-4-26q-16-18-8-42z" fill="#ff4d5e"/><path d="M26 32q24-18 48 0q-12-4-24 2q-12-6-24-2z" fill="#22b893"/><circle cx="38" cy="52" r="8" fill="#fff"/><circle cx="62" cy="52" r="8" fill="#fff"/><circle cx="39" cy="54" r="4" fill="#24124d"/><circle cx="61" cy="54" r="4" fill="#24124d"/><path d="${mouth}" fill="#5a0f25" stroke="#5a0f25" stroke-width="4" stroke-linecap="round"/></svg>`;return d.firstChild}
+const YES=["¡Genial!","¡Eso es!","¡Muy bien!","¡Fuego! 🔥","¡Perfecto!"],NO=["¡Casi! Almost!","Otra vez. Again!","No pasa nada."];
+const pick=a=>a[Math.random()*a.length|0];
+function react(good){document.querySelectorAll(".toast").forEach(t=>t.remove());const t=add(el("div","toast"),chili(good?"happy":"sad",56),el("span","bubble",pick(good?YES:NO)));document.body.append(t);setTimeout(()=>t.remove(),1400)}
+function beep(good){react(good);if(muted)return;try{AC=AC||new AudioContext();AC.resume();(good?[660,880]:[220,160]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function party(){for(let i=0;i<24;i++){const c=el("span","fall",["🎉","⭐","🌮","💃","✨"][i%5]);c.style.left=Math.random()*95+"vw";c.style.animationDelay=Math.random()*.7+"s";document.body.append(c);setTimeout(()=>c.remove(),3000)}}
+const NUM={1:"uno",2:"dos",3:"tres",4:"cuatro",5:"cinco",6:"seis",7:"siete",8:"ocho",9:"nueve",10:"diez",20:"veinte",21:"veintiun",100:"cien"};
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\d+/g,n=>NUM[n]||n).replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function like(a,b){a=norm(a);b=norm(b);let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return 1-p[b.length]/Math.max(a.length,b.length,1)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function stopAll(){clearInterval(timer);if(rec){rec.onresult=rec.onerror=rec.onend=null;try{rec.abort()}catch(e){}rec=null}}
+// mic button plus typed fallback; done(passed, heard) fires once per attempt
+function answerBox(target,done){
+ const box=el("div"),msg=el("div","center mut"),inp=el("input");inp.placeholder="…or type it in Spanish";inp.setAttribute("aria-label","Type your answer in Spanish");
+ const check=(alts,typed)=>{const best=Math.max(...alts.map(a=>like(a,target))),ok=best>=.75;msg.textContent=`${typed?"You typed":"I heard"}: "${alts[0]}" · ${Math.round(best*100)}% match`;beep(ok);done(ok)};
+ const mic=el("button","mic","🎤 Tap and speak",()=>{if(rec)return;try{rec=new SR()}catch(e){return off()}rec.lang="es-US";rec.maxAlternatives=4;
+  rec.onresult=e=>check([...e.results[0]].map(r=>r.transcript));
+  rec.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error))off();else msg.textContent="I didn't catch that. Try again."};
+  rec.onend=()=>{rec=null;mic.classList.remove("live");mic.textContent="🎤 Tap and speak"};
+  mic.classList.add("live");mic.textContent="👂 Listening…";try{rec.start()}catch(e){rec=null;off()}});
+ function off(){micOff=true;mic.hidden=true;msg.textContent="The mic isn't available here. Type your answer, or open this page in Chrome or Safari."}
+ if(!SR||micOff)off();
+ const form=add(el("form","row"),inp,el("button","","Check"));form.onsubmit=e=>{e.preventDefault();if(inp.value.trim())check([inp.value],true)};
+ return add(box,mic,form,msg);
+}
+
+function touch(){const d=dstr(new Date());if(!S.days.includes(d))S.days.push(d)}
+function score(w,good){const it=S.items[w.k]||{box:0};it.box=good?Math.min(it.box+1,5):0;it.due=Date.now()+[0,1,2,4,9,21][it.box]*DAY;it.t=Date.now();S.items[w.k]=it;if(good)S.xp+=2;const d=dstr(new Date());if(!S.days.includes(d))S.days.push(d);save()}
+function streak(){let n=0,d=new Date();if(!S.days.includes(dstr(d)))d.setDate(d.getDate()-1);while(S.days.includes(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+const due=()=>ALL.filter(w=>S.items[w.k]&&S.items[w.k].due<=Date.now());
+const thisWeek=()=>Math.max(0,Math.min(U.length-1,Math.floor((Date.now()-START)/(7*DAY))));
+const back=(to)=>el("button","","← Back",to||home);
+
+// ---- screens ----
+const RANKS=[[0,"🧳 Trainee"],[200,"🧹 Housekeeper"],[600,"🛎️ Front desk"],[1200,"🍽️ Server"],[2200,"☕ Barista"],[3500,"🍹 Bartender"],[5500,"👑 Manager"]];
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+const open_=u=>u.i===0||S.stars[u.i-1]>0||S.done[u.i-1]||u.i<=thisWeek();
+const GOALS=[[100,"🌮 Taco night"],[400,"👟 New sneakers"],[900,"🎂 Birthday party"],[1800,"💃 Dance night"],[3000,"🦬 Park trip"],[5000,"🚗 Road trip"]];
+function daily(){
+ const d=dstr(new Date()),w=thisWeek(),list=shuffle([...new Set([...shuffle(due()).slice(0,4),...shuffle(U[w].words)])]).slice(0,8);
+ quiz(list,"⚡ 5-minute mission",()=>{if(S.chest===d)return home();S.chest=d;const bonus=20+(Math.random()*5|0)*10;S.xp+=bonus;touch();save();party();screen("end",add(el("div","card center"),el("div","big","🎁 Chest opened!"),el("div","big",`+$${bonus} in tips`),el("p","","Come back tomorrow for the next one."),el("button","pri","Level map",home)))});
+}
+function home(){
+ try{sessionStorage.removeItem("turno-at")}catch(e){}
+ const learned=ALL.filter(w=>(S.items[w.k]?.box||0)>=2).length,w=thisWeek(),d=due(),n=streak();
+ let r=0;while(RANKS[r+1]&&S.xp>=RANKS[r+1][0])r++;
+ const left=Math.max(0,Math.ceil((new Date(2027,4,31)-Date.now())/DAY)),done=S.chest===dstr(new Date());
+ const meter=(v,max)=>{const b=add(el("div","bar"),el("i"));b.firstChild.style.width=Math.min(100,v/max*100)+"%";return b};
+ const hero=add(el("div","hero"),chili("happy",96),el("div","bubble",done?"Mission done! Want to fight a boss? 😎":n?`${n}-day streak! Don't let it die 🔥`:"¡Hola! I'm Chili. Give me just 5 minutes."));
+ const rank=add(el("div","card"),add(el("div","hud"),el("span","",RANKS[r][1]),el("span","",`🔥 ${n}  ·  💵 $${S.xp}`)),meter(S.xp-RANKS[r][0],(RANKS[r+1]?.[0]||S.xp)-RANKS[r][0]),el("div","mut",`✈️ ${left} days to summer · ${learned}/${ALL.length} words`));
+ const mission=add(el("div","card center"),el("div","big",done?"✅ Chest collected":"🎁 Daily chest"),el("div","mut","8 questions, about 5 minutes"),
+  add(el("div","row center"),el("button","pri",done?"Play again":"⚡ START MISSION",daily),d.length?el("button","",`⚔️ Review ${d.length}`,()=>quiz(shuffle(d).slice(0,15),"Review",home)):null,el("button","",muted?"🔇":"🔔",()=>{muted=!muted;home()})));
+ const g=GOALS.find(x=>S.xp<x[0])||GOALS[GOALS.length-1];
+ const jar=add(el("div","card"),el("b","","🫙 Tip jar (game dollars)"),add(el("div","goal"),el("span","",g[1]),el("span","",`$${Math.min(S.xp,g[0])} / $${g[0]}`)),meter(S.xp,g[0]),el("div","mut",GOALS.filter(x=>S.xp>=x[0]).map(x=>x[1]).join("  ")||"Fill it to unlock your first summer sticker."));
+ const map=el("div","map");U.forEach(u=>{const ok=open_(u);const b=el("button",`node c${u.i%5}`+(u.i===w?" now":""),null,()=>unit(u));b.disabled=!ok;
+  add(b,el("span","ico",ok?["👋","⏰","🙋","🛏️","🧽","🤝","🌮","📝","🍽️","🍹","🚌","🛍️","🎉","👨‍👩‍👧","🤒","📖","🧒","🚀","🙏","🔥","💬"][u.i]:"🔒"),add(el("span"),el("div","",`${u.i+1}. ${u.title}`),el("div","mut",`${stars(S.stars[u.i]||0)} · ${u.tag}`)));map.append(b)});
+ screen("home",el("h1","","Turno"),hero,mission,rank,jar,el("h2","","🗺️ Your summer map"),map,
+  el("p","mut","To reach B1 you also need 1–2 hours a day of Spanish videos and a speaking partner 3 times a week."));
+}
+function unit(u){
+ try{sessionStorage.setItem("turno-at",u.i)}catch(e){}
+ const g=(t,f)=>el("button","opt",t,f);
+ screen("unit",back(),el("h2","",`Level ${u.i+1}: ${u.title}`),el("div","mut",stars(S.stars[u.i]||0)),add(el("div","card"),el("b","","💡 Power-up"),el("div","",u.tip)),
+  g("🃏 Collect the cards",()=>cards(u,0)),g("⚡ Speed match",()=>match(u)),g("🎤 Speak it",()=>speak(u,shuffle(u.words).slice(0,8),0,0)),
+  g("👂 Listening game",()=>quiz(shuffle(u.words).slice(0,10),"Listening game",()=>unit(u),null,true)),
+  g("🧩 Build the sentence",()=>build(u,shuffle([...u.words,...u.talk].filter(x=>x.es.split(" ").length>2)).slice(0,6),0)),
+  g("🎭 Role play",()=>talk(u,0)),el("button","opt pri center","👹 BOSS SHIFT (win stars)",()=>boss(u)));
+}
+function cards(u,n){
+ if(n>=u.words.length)return unit(u);const w=u.words[n];const ans=el("div","big",w.en);ans.hidden=true;
+ const rate=add(el("div","row"),el("button","","Still learning",()=>{score(w,false);cards(u,n+1)}),el("button","pri","I know it",()=>{score(w,true);cards(u,n+1)}));rate.hidden=true;
+ const show=el("button","opt center","Flip card",()=>{ans.hidden=rate.hidden=false;show.hidden=true});
+ screen("cards",back(()=>unit(u)),el("p","mut",`Card ${n+1} of ${u.words.length}. Say it out loud.`),add(el("div","card center"),el("div","big",w.es),speaker(w.es),ans),show,rate);say(w.es);
+}
+function match(u){
+ const set=shuffle(u.words).slice(0,6);let sel=null,left=set.length,t=60;
+ const clock=el("span","","⏱ 60"),grid=el("div","match"),es=shuffle(set),en=shuffle(set),end=won=>{stopAll();if(won){S.xp+=10+t;touch();save();party()}screen("end",add(el("div","card center"),el("div","big",won?`🏆 Matched with ${t}s left!`:"⌛ Time's up"),el("button","pri","Play again",()=>match(u)),el("button","","Back",()=>unit(u))))};
+ es.forEach((a,i)=>[[a,"es"],[en[i],"en"]].forEach(([w,side])=>{const b=el("button","",w[side],()=>{if(side==="es")say(w.es);if(!sel||sel.side===side){sel?.b.classList.remove("sel");sel={w,side,b};b.classList.add("sel");return}
+  if(sel.w===w){beep(true);b.classList.add("gone");sel.b.classList.add("gone");score(w,true);if(!--left)end(true)}else{beep(false);t=Math.max(1,t-3)}sel.b.classList.remove("sel");sel=null});grid.append(b)}));
+ screen("match",back(()=>unit(u)),add(el("div","hud"),el("span","","Tap Spanish + English"),clock),grid);
+ timer=setInterval(()=>{clock.textContent="⏱ "+(--t);if(t<=0)end(false)},1000);
+}
+function speak(u,list,n,right){
+ if(n>=list.length){S.xp+=right*5;save();if(right>=list.length*.7)party();return screen("end",add(el("div","card center"),el("div","big",`🎤 ${right} / ${list.length}`),el("button","pri","Done",()=>unit(u))))}
+ const w=list[n];let passed=false;const next=el("button","pri","Skip",()=>speak(u,list,n+1,right+(passed?1:0)));
+ screen("speak",back(()=>unit(u)),el("p","mut",`Speak ${n+1} of ${list.length}`),add(el("div","card center"),el("div","big",w.es),el("div","mut",w.en),speaker(w.es)),
+  answerBox(w.es,ok=>{if(ok&&!passed){passed=true;score(w,true);next.textContent="Next ✅"}}),next);
+}
+function boss(u){
+ const list=shuffle(u.words).slice(0,10);let n=0,hearts=3,combo=0;
+ (function next(){
+  if(hearts<1||n>=list.length){const won=hearts>0;if(won){S.stars[u.i]=Math.max(S.stars[u.i]||0,hearts);S.done[u.i]=1;S.xp+=20*hearts;party()}touch();save();
+   return screen("end",add(el("div","card center"),el("div","big",won?stars(hearts):"💔 Shift failed"),el("p","",won?"¡Ganaste! Next level unlocked.":"Practice the cards, then fight again."),el("button","pri",won?"Level map":"Try again",won?home:()=>boss(u)),el("button","","Back",()=>unit(u))))}
+  const w=list[n],type=n%3;let answered=false;const go=el("button","pri","Next ▶",()=>{n++;next()});go.hidden=true;const fb=el("div","big");
+  const result=good=>{if(answered)return;answered=true;score(w,good);if(good){combo++;S.xp+=combo}else{combo=0;hearts--}fb.textContent=good?(combo>1?`🔥 Combo x${combo}`:"✅ ¡Bien!"):"💥 "+w.es+" = "+w.en;hud.firstChild.textContent="❤️".repeat(hearts)+"🖤".repeat(3-hearts);go.hidden=false};
+  const hud=add(el("div","hud"),el("span","","❤️".repeat(hearts)+"🖤".repeat(3-hearts)),el("span","",`${n+1}/${list.length}`));
+  const body=[];
+  if(type===2){body.push(add(el("div","card center"),el("div","mut","👤 A guest asks you to say this in Spanish:"),el("div","big",w.en)),answerBox(w.es,ok=>result(ok)),el("button","","I can't (lose a heart)",()=>result(false)))}
+  else{const f=type===1?"es":"en";body.push(type===1?add(el("div","card center"),el("div","mut","How do you say it?"),el("div","big",w.en)):add(el("div","card center"),el("div","big","👂 What did you hear?"),speaker(w.es)));
+   const opts=shuffle([w,...shuffle(ALL.filter(x=>x[f]!==w[f])).slice(0,3)]);const btns=opts.map(o=>el("button","opt",o[f],function(){if(answered)return;const good=o===w;beep(good);this.classList.add(good?"ok":"no");btns[opts.indexOf(w)].classList.add("ok");if(type===1)say(w.es);result(good)}));body.push(...btns)}
+  screen("boss",back(()=>unit(u)),hud,...body,fb,go);if(type===0)say(w.es);
+ })();
+}
+function quiz(list,name,exit,u,listen){
+ let n=0,right=0;
+ (function next(){
+  if(n>=list.length){if(right>=list.length*.8)party();return screen("end",add(el("div","card center"),el("div","big",`${right} / ${list.length}`),el("p","",right>=list.length*.8?"¡Muy bien! Great work.":"Good try. Play it again."),el("button","pri","Done",exit)))}
+  const w=list[n],toEs=!listen&&n%2===1,field=toEs?"es":"en";
+  const opts=shuffle([w,...shuffle(ALL.filter(x=>x[field]!==w[field])).slice(0,3)]);
+  const bar=add(el("div","bar"),el("i"));bar.firstChild.style.width=n/list.length*100+"%";
+  const head=listen?add(el("div","card center"),el("div","big","What did you hear?"),speaker(w.es)):add(el("div","card center"),el("div","mut",toEs?"How do you say it in Spanish?":"What does it mean?"),el("div","big",toEs?w.en:w.es),toEs?null:speaker(w.es));
+  let answered=false;const go=el("button","pri","Next",()=>{n++;next()});go.hidden=true;
+  const btns=opts.map(o=>el("button","opt",o[field],function(){if(answered)return;answered=true;const good=o===w;if(good)right++;beep(good);score(w,good);this.classList.add(good?"ok":"no");btns[opts.indexOf(w)].classList.add("ok");if(listen)head.append(el("div","",w.es+" = "+w.en));else if(toEs)say(w.es);go.hidden=false}));
+  screen("quiz",back(exit),el("p","mut",name),bar,head,...btns,go);if(listen)say(w.es);
+ })();
+}
+function build(u,list,n){
+ if(n>=list.length){party();return unit(u)}const w=list[n],parts=w.es.split(" ");let picked=[];
+ const line=el("div","card center"),bank=el("div","row"),msg=el("div","big");
+ const next=el("button","pri","Next",()=>build(u,list,n+1));next.hidden=true;
+ const tiles=shuffle(parts.map((p,i)=>({p,i})));
+ function draw(){line.textContent=picked.length?picked.map(t=>t.p).join(" "):"Tap the words in order";bank.replaceChildren(...tiles.filter(t=>!picked.includes(t)).map(t=>el("button","",t.p,()=>{picked.push(t);draw();if(picked.length===parts.length){const good=picked.map(x=>x.p).join(" ")===w.es;beep(good);if(good){S.xp+=3;touch();save()}msg.textContent=good?"✅ ¡Correcto!":"Answer: "+w.es;say(w.es);next.hidden=false}})))}
+ screen("build",back(()=>unit(u)),el("p","mut",`Say in Spanish (${n+1} of ${list.length}):`),el("div","big",w.en),line,bank,el("button","","Start over",()=>{picked=[];msg.textContent="";next.hidden=true;draw()}),msg,next);draw();
+}
+function talk(u,n){
+ if(n>=u.talk.length){S.xp+=15;touch();save();party();return screen("end",add(el("div","card center"),el("div","big","🎭 Scene complete! +15 XP"),el("button","pri","Done",()=>unit(u))))}
+ const chat=u.talk.slice(0,n).map(l=>add(el("div","card "+(l.you?"you":"them")),el("div","",l.es),el("div","mut",l.en)));
+ const l=u.talk[n],next=el("button","pri",l.you?"Skip":"Next ▶",()=>talk(u,n+1));
+ const cur=add(el("div","card "+(l.you?"you":"them")),el("div","mut",l.you?"🎤 Your turn: "+l.en:"👤 Other person"),el("div","big",l.es),l.you?null:el("div","mut",l.en),speaker(l.es));
+ screen("talk",back(()=>unit(u)),...chat,cur,l.you?answerBox(l.es,ok=>{if(ok){S.xp+=5;next.textContent="Next ▶"}}):null,next);
+ next.scrollIntoView({block:"end"});if(!l.you)say(l.es);
+}
+home();
+try{const at=sessionStorage.getItem("turno-at");if(at!==null&&U[at])unit(U[at])}catch(e){}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
